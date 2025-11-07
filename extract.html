@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Extract PDF - EZPDFTools</title>
+  <meta name="description" content="Extract PDF files to images, Word, Excel, PowerPoint, and more formats online for free."/>
+  <link rel="icon" href="./public/assets/favicon.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#1392ec",
+            "background-light": "#f6f7f8",
+            "background-dark": "#101a22",
+          },
+          fontFamily: {
+            "display": ["Inter", "sans-serif"]
+          },
+        },
+      },
+    }
+  </script>
+  <link rel="stylesheet" href="./style.css"/>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-[#111518] dark:text-gray-200">
+  <div class="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+    
+    <!-- Header -->
+    <header class="sticky top-0 z-10 w-full border-b border-gray-200/80 dark:border-gray-700/80 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-sm">
+      <div class="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-4">
+          <div class="text-primary size-6">
+            <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 4C25.7818 14.2173 33.7827 22.2182 44 24C33.7827 25.7818 25.7818 33.7827 24 44C22.2182 33.7827 14.2173 25.7818 4 24C14.2173 22.2182 22.2182 14.2173 24 4Z" fill="currentColor"></path>
+            </svg>
+          </div>
+          <a href="index.html" class="text-lg font-bold tracking-[-0.015em]">EZPDFTools</a>
+        </div>
+        <nav class="flex items-center gap-8">
+          <a class="text-sm font-medium hover:text-primary dark:hover:text-primary transition-colors" href="index.html">Home</a>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 dark:bg-primary/20">
+            <span class="material-symbols-outlined text-primary text-sm">credit_card</span>
+            <span id="credits-display" class="text-sm font-semibold text-primary">3 Credits</span>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-grow">
+      <div class="container mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-16">
+        <div class="text-center mb-12">
+          <span class="material-symbols-outlined text-6xl text-primary mb-4 inline-block">sync_alt</span>
+          <h1 class="text-4xl font-bold mb-4 text-[#111518] dark:text-white">Extract PDF</h1>
+          <p class="text-gray-600 dark:text-gray-300">Convert your PDF files to images or extract text content</p>
+        </div>
+
+        <!-- Upload Section -->
+        <div id="upload-section" class="mb-8">
+          <label id="drop-zone" class="flex flex-col w-full cursor-pointer rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800/50 p-12 text-center transition-colors hover:border-primary hover:bg-gray-50 dark:hover:bg-gray-800">
+            <span class="material-symbols-outlined mx-auto text-5xl text-gray-400 dark:text-gray-500 mb-4">upload_file</span>
+            <span class="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">Drop your PDF here</span>
+            <span class="text-sm text-gray-500 dark:text-gray-400 mb-4">or click to browse</span>
+            <input id="file-input" class="hidden" type="file" accept=".pdf"/>
+            <button type="button" onclick="document.getElementById('file-input').click()" class="mx-auto mt-4 px-6 py-3 rounded-lg bg-primary text-white font-bold hover:scale-105 transition-transform">
+              Select PDF File
+            </button>
+          </label>
+        </div>
+
+        <!-- Processing Section -->
+        <div id="processing-section" class="hidden">
+          <div class="bg-white dark:bg-gray-800 rounded-xl p-8 border border-gray-200 dark:border-gray-700">
+            <div class="flex flex-col items-center gap-6">
+              <div class="animate-spin rounded-full h-16 w-16 border-4 border-primary border-t-transparent"></div>
+              <h3 class="text-2xl font-bold text-[#111518] dark:text-white">Processing Your PDF</h3>
+              <p class="text-center text-gray-600 dark:text-gray-300" id="processing-message">Converting PDF to images...</p>
+              <div class="w-full max-w-md bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                <div id="progress-bar" class="bg-primary h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p class="text-sm text-gray-500 dark:text-gray-400" id="progress-text">0%</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Section -->
+        <div id="result-section" class="hidden">
+          <div class="bg-white dark:bg-gray-800 rounded-xl p-8 border border-gray-200 dark:border-gray-700">
+            <div class="flex flex-col items-center gap-6">
+              <span class="material-symbols-outlined text-6xl text-green-500">check_circle</span>
+              <h3 class="text-2xl font-bold text-[#111518] dark:text-white">Conversion Complete!</h3>
+              <p class="text-center text-gray-600 dark:text-gray-300" id="result-message">Your files are ready to download</p>
+              
+              <div id="download-links" class="w-full space-y-3 mt-4"></div>
+              
+              <div class="flex gap-4 mt-6">
+                <button onclick="location.reload()" class="px-6 py-3 rounded-lg bg-primary text-white font-bold hover:scale-105 transition-transform">
+                  Convert Another File
+                </button>
+                <a href="index.html" class="px-6 py-3 rounded-lg border-2 border-gray-300 dark:border-gray-600 font-bold hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                  Back to Home
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Format Selection -->
+        <div id="format-section" class="hidden mb-8">
+          <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+            <h3 class="text-xl font-bold mb-4 text-[#111518] dark:text-white">Select Output Format</h3>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <button onclick="startConversion('png')" class="format-btn p-4 rounded-lg border-2 border-gray-300 dark:border-gray-600 hover:border-primary hover:bg-primary/10 transition-all">
+                <span class="material-symbols-outlined text-3xl text-primary mb-2">image</span>
+                <p class="font-semibold">PNG Images</p>
+              </button>
+              <button onclick="startConversion('jpg')" class="format-btn p-4 rounded-lg border-2 border-gray-300 dark:border-gray-600 hover:border-primary hover:bg-primary/10 transition-all">
+                <span class="material-symbols-outlined text-3xl text-primary mb-2">photo</span>
+                <p class="font-semibold">JPG Images</p>
+              </button>
+              <button onclick="startConversion('text')" class="format-btn p-4 rounded-lg border-2 border-gray-300 dark:border-gray-600 hover:border-primary hover:bg-primary/10 transition-all">
+                <span class="material-symbols-outlined text-3xl text-primary mb-2">text_fields</span>
+                <p class="font-semibold">Text</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-700 mt-16">
+      <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
+          <p class="text-sm text-gray-600 dark:text-gray-400">© 2025 EZPDFTools. All rights reserved.</p>
+          <div class="flex items-center gap-6">
+            <a class="text-sm text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-colors" href="terms.html">Terms of Service</a>
+            <a class="text-sm text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-colors" href="privacy.html">Privacy Policy</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Credit Modal -->
+  <div id="credit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-gray-800 rounded-xl p-8 max-w-md w-full mx-4 shadow-2xl">
+      <div class="flex flex-col items-center gap-4">
+        <span class="material-symbols-outlined text-6xl text-primary">info</span>
+        <h3 class="text-2xl font-bold text-[#111518] dark:text-white">Out of Credits</h3>
+        <p class="text-center text-gray-600 dark:text-gray-300">You've reached your daily limit. Watch a short ad to earn 3 more credits.</p>
+        <div class="flex gap-4 w-full mt-4">
+          <button id="watch-ad-btn" class="flex-1 h-12 rounded-lg bg-primary text-white font-bold hover:scale-105 transition-transform">
+            Watch Ad (+3 Credits)
+          </button>
+          <button onclick="window.location.href='index.html'" class="h-12 px-6 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script type="module" src="./script.js"></script>
+  <script type="module" src="./tool-page.js"></script>
+</body>
+</html>

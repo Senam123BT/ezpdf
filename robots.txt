@@ -1,0 +1,12 @@
+# robots.txt for EZPDFTools
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://ezpdftools.com/sitemap.xml
+
+# Crawl-delay for polite crawling
+Crawl-delay: 1
+
+# Disallow specific paths if needed (currently allowing all)
+# Disallow: /private/
